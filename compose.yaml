@@ -1,0 +1,43 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: buddy
+      POSTGRES_USER: buddy
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env as described in README.md}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U buddy -d buddy"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+  qdrant:
+    image: qdrant/qdrant:v1.17.0
+    volumes:
+      - vectors:/qdrant/storage
+  api:
+    build: ./backend
+    restart: on-failure:5
+    environment:
+      DATABASE_URL: postgresql+psycopg://buddy:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env as described in README.md}@postgres/buddy
+      QDRANT_URL: http://qdrant:6333
+      DEMO_MODE: ${DEMO_MODE:-true}
+      OPERATOR_KEY: ${OPERATOR_KEY:-}
+      REVIEWER_KEY: ${REVIEWER_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      CLAUDE_MODEL: ${CLAUDE_MODEL:-sonnet}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+  web:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:${PORT:-8080}:80"
+    depends_on:
+      - api
+volumes:
+  pgdata:
+  vectors:

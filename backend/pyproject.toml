@@ -1,0 +1,18 @@
+[project]
+name = "support-buddy"
+version = "0.1.0"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+  "fastapi>=0.120,<1",
+  "uvicorn[standard]>=0.35,<1",
+  "sqlalchemy>=2.0,<3",
+  "psycopg[binary]>=3.2,<4",
+  "qdrant-client>=1.17,<1.18",
+  "claude-agent-sdk>=0.2.0,<0.3",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "httpx>=0.28", "ruff>=0.12"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

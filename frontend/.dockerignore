@@ -1,0 +1,13 @@
+**
+!package.json
+!package-lock.json
+!index.html
+!nginx.conf
+!tsconfig.json
+!vite.config.ts
+!src/**/*.ts
+!src/**/*.tsx
+!src/**/*.css
+!public/parcel.svg
+!public/images/[0-9].jpg
+!public/images/headphones.jpg
